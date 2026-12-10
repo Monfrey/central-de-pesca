@@ -1,0 +1,90 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#00298E">
+  <meta name="description" content="Central de Pesca: previsão de marés, vento, clima e condições para planejar sua pescaria.">
+  <title>Central de Pesca</title>
+  <link rel="stylesheet" href="./css/styles.css">
+</head>
+<body>
+  <header class="topbar">
+    <a class="brand" href="./" aria-label="Central de Pesca, início">
+      <span class="brand-mark" aria-hidden="true">⌁</span>
+      <span><strong>CENTRAL</strong><small>DE PESCA</small></span>
+    </a>
+    <div class="header-status"><span class="status-dot"></span><span id="connectionStatus">Preparando consulta</span></div>
+  </header>
+
+  <main class="container">
+    <section class="hero">
+      <div class="hero-copy">
+        <p class="eyebrow">PLANEJE SUA PRÓXIMA PESCARIA</p>
+        <h1>O melhor momento começa <em>com informação.</em></h1>
+        <p>Consulte marés, vento e condições do tempo para escolher quando e onde pescar.</p>
+      </div>
+      <form id="locationForm" class="location-form">
+        <label for="locationInput">Local da pescaria</label>
+        <div class="search-row">
+          <input id="locationInput" name="location" autocomplete="off" placeholder="Digite cidade ou região" value="Vitória, ES">
+          <button type="submit">Consultar</button>
+        </div>
+        <button class="geo-button" id="useLocation" type="button">◎ Usar minha localização</button>
+        <div id="locationMessage" class="helper" role="status">Busque uma cidade ou permita o acesso à localização.</div>
+      </form>
+    </section>
+
+    <section class="section-heading">
+      <div><p class="eyebrow">CONDIÇÕES LOCAIS</p><h2 id="selectedLocation">Vitória, Espírito Santo</h2></div>
+      <span id="updatedAt" class="muted">Aguardando dados meteorológicos</span>
+    </section>
+
+    <section class="summary-grid" aria-label="Resumo das condições">
+      <article class="metric-card"><span>VENTO AGORA</span><strong id="windNow">—</strong><small id="windDirection">Direção indisponível</small></article>
+      <article class="metric-card"><span>TEMPERATURA</span><strong id="temperatureNow">—</strong><small>Sensação e condições locais</small></article>
+      <article class="metric-card"><span>CHUVA</span><strong id="rainNow">—</strong><small>Probabilidade prevista</small></article>
+      <article class="metric-card"><span>ATIVIDADE DE PESCA</span><strong id="activityNow">—</strong><small id="activityNote">Estimativa em preparação</small></article>
+    </section>
+
+    <section class="panel tide-panel">
+      <div class="panel-heading"><div><p class="eyebrow">TÁBUA DE MARÉS</p><h2>Movimento da maré</h2></div><span class="tag">DIA SELECIONADO</span></div>
+      <div class="tide-placeholder" id="tideStatus"><span class="wave-icon">≈</span><strong>Consulta de maré será carregada após selecionar a região.</strong><small>Os horários e alturas serão exibidos quando houver dados válidos da estação próxima.</small></div>
+      <div class="chart-wrap"><canvas id="tideChart" aria-label="Gráfico da maré ao longo do dia"></canvas></div>
+      <div class="time-control"><label for="timeSlider">Horário selecionado</label><output id="selectedTime">12:00</output><input id="timeSlider" type="range" min="0" max="23" value="12"><div class="range-labels"><span>00h</span><span>06h</span><span>12h</span><span>18h</span><span>23h</span></div></div>
+      <div id="tideEvents" class="event-row"></div>
+    </section>
+
+    <section class="content-grid">
+      <article class="panel">
+        <div class="panel-heading"><div><p class="eyebrow">PREVISÃO DO VENTO</p><h2>Vento ao longo do dia</h2></div><span class="unit">km/h</span></div>
+        <div class="chart-wrap wind-chart"><canvas id="windChart" aria-label="Gráfico de vento por horário"></canvas></div>
+        <div class="selected-reading"><span>NO HORÁRIO SELECIONADO</span><strong id="windSelected">—</strong><small id="gustSelected">Rajadas: —</small></div>
+      </article>
+      <article class="panel">
+        <div class="panel-heading"><div><p class="eyebrow">PREVISÃO DO TEMPO</p><h2>Próximos dias</h2></div></div>
+        <div id="dailyForecast" class="daily-list"><p class="muted">A previsão será exibida após a consulta.</p></div>
+      </article>
+    </section>
+
+    <section class="content-grid lower-grid">
+      <article class="panel">
+        <div class="panel-heading"><div><p class="eyebrow">CICLO LUNAR</p><h2>Fases da lua</h2></div></div>
+        <div class="moon-row"><div class="moon" id="currentMoonIcon">◐</div><div><small>FASE ATUAL</small><strong id="currentMoon">Calculando…</strong><span id="currentMoonDate"></span></div></div>
+        <div class="moon-row next-moon"><div class="moon" id="nextMoonIcon">◑</div><div><small>PRÓXIMA FASE PRINCIPAL</small><strong id="nextMoon">Calculando…</strong><span id="nextMoonDate"></span></div></div>
+      </article>
+      <article class="panel">
+        <div class="panel-heading"><div><p class="eyebrow">LEITURA DAS CONDIÇÕES</p><h2>Atividade de pesca</h2></div></div>
+        <p class="muted">Indicador experimental baseado nas condições meteorológicas disponíveis. Não representa garantia de captura.</p>
+        <div class="activity-meter"><div id="activityMeter"></div></div>
+        <div class="activity-scale"><span>Baixa</span><span>Moderada</span><span>Favorável</span></div>
+        <p id="activityExplanation" class="helper">A avaliação aparecerá quando os dados forem carregados.</p>
+      </article>
+    </section>
+
+    <footer><span>Central de Pesca</span><span>Dados sujeitos à disponibilidade dos provedores.</span></footer>
+  </main>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.7/dist/chart.umd.min.js"></script>
+  <script type="module" src="./js/app.js"></script>
+</body>
+</html>
